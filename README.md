@@ -33,10 +33,10 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:4321`. For the same path prefix as production:
+Open `http://localhost:4321`. Production env (org site):
 
 ```bash
-ASTRO_BASE=/mimik-website/ pnpm dev
+ASTRO_SITE=https://mimikapp.github.io ASTRO_BASE=/ pnpm dev
 ```
 
 ## GitHub Pages
@@ -47,9 +47,9 @@ ASTRO_BASE=/mimik-website/ pnpm dev
 
 Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Troubleshooting Jekyll/YAML errors: [`.github/PAGES_SETUP.md`](.github/PAGES_SETUP.md).
 
-Default URL: **https://fayaz07.github.io/mimik-website/**
+Default URL: **https://mimikapp.github.io/** (org Pages repo `mimikapp.github.io`, `ASTRO_BASE=/` in the workflow).
 
-If the GitHub repo name is not `mimik-website`, update `ASTRO_BASE` in the workflow to `/<your-repo-name>/`.
+For a **project** site instead, set `ASTRO_BASE=/<repo-name>/` in the workflow. See [`.github/PAGES_SETUP.md`](.github/PAGES_SETUP.md).
 
 ### Custom domain (`mimik.dev`)
 

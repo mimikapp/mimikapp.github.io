@@ -1,8 +1,9 @@
 # Publishes the Astro `dist/` folder to GitHub Pages (NOT Jekyll).
 #
-# Required (one-time): Repo → Settings → Pages → Build and deployment →
-# Source: "GitHub Actions" (NOT "Deploy from a branch").
-# If Source is "branch / root", GitHub runs Jekyll on .astro files and the build fails.
+# Required: Settings → Pages → Build and deployment → Source: GitHub Actions.
+#
+# Org site (repo mimikapp.github.io): ASTRO_SITE + ASTRO_BASE=/ below.
+# Project site (repo under /name/): set ASTRO_BASE=/<repo-name>/
 
 name: Deploy to GitHub Pages
 
@@ -25,28 +26,30 @@ env:
   ASTRO_BASE: /
   PUBLIC_SCREENSHOT_SET: beta-2026-12
   PUBLIC_APP_REPO_BRANCH: main
+  # Uncomment only for Git repos with objectFormat sha256 (64-char OIDs):
+  # GIT_DEFAULT_HASH: sha256
 
 jobs:
   build:
     name: Build Astro site
     runs-on: ubuntu-latest
-    # Required when the repo uses Git objectFormat sha256 (64-char commit OIDs).
-    env:
-      GIT_DEFAULT_HASH: sha256
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # Reads pnpm version from package.json "packageManager" only.
       - name: Install pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+
+      - name: Versions
+        run: node -v && pnpm -v
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -58,12 +61,14 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/.nojekyll
+          test -d dist/_astro
+          ! grep -q 'mimik-website/_astro' dist/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
@@ -71,6 +76,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

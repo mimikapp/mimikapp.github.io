@@ -2,8 +2,8 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 
-const site = process.env.ASTRO_SITE ?? "https://fayaz07.github.io";
-const base = process.env.ASTRO_BASE ?? "/mimik-website/";
+const site = process.env.ASTRO_SITE ?? "https://mimikapp.github.io";
+const base = process.env.ASTRO_BASE ?? "/";
 
 // https://astro.build/config
 export default defineConfig({

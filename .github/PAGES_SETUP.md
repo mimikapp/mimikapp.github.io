@@ -28,13 +28,16 @@ Re-run the workflow from the **Actions** tab → **Deploy to GitHub Pages** → 
 
 ## Checkout: `couldn't find remote ref` + 64-character hash
 
-Your repository likely uses **Git SHA-256** (`objectFormat = sha256`). Older `actions/checkout@v4` only initializes SHA-1 and fails with a 64-char ref.
+Some hosts use **Git SHA-256** (`objectFormat = sha256`). Use **`actions/checkout@v6`** (already in this workflow). If checkout still fails, uncomment `GIT_DEFAULT_HASH: sha256` in `.github/workflows/deploy.yml`.
 
-This repo’s workflow uses **`actions/checkout@v6`** and `GIT_DEFAULT_HASH: sha256` on the build job. Re-run the workflow after pulling that change.
+## Org site vs project site
 
-## Repo name vs `ASTRO_BASE`
+| Pages URL | Repo name | `ASTRO_BASE` |
+|-----------|-----------|--------------|
+| `https://mimikapp.github.io/` | `mimikapp.github.io` | `/` |
+| `https://mimikapp.github.io/my-site/` | any other name | `/my-site/` |
 
-If the GitHub repo is not named `mimik-website`, edit `ASTRO_BASE` in `.github/workflows/deploy.yml` to `/<repo-name>/`.
+Wrong `ASTRO_BASE` breaks `/_astro/` asset URLs (page loads without JS/CSS).
 
 ## Custom domain
 
