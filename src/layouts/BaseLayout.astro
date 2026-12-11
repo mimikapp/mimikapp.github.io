@@ -1,0 +1,41 @@
+---
+import "../styles/global.css";
+import { appIconUrl, screenshotUrl } from "../data/assets";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Mimik — macOS translation workspace",
+  description = "Open-source macOS app for app translations: write once, export to Android XML, iOS .strings, and JSON. Sync with Git and translate locally with Ollama.",
+} = Astro.props;
+
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f7f9" />
+    <link rel="icon" type="image/png" href={appIconUrl} />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={screenshotUrl("02-workspace-dashboard.png")} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

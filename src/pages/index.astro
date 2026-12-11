@@ -1,0 +1,162 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { features, comparisons } from "../data/features";
+import { screenshots } from "../data/screenshots";
+import { HeroVisual } from "../components/react/HeroVisual";
+import { ScreenshotGallery } from "../components/react/ScreenshotGallery";
+import { FadeIn } from "../components/react/FadeIn";
+import { LINKS } from "../data/links";
+import { screenshotUrl } from "../data/assets";
+
+const heroShot = screenshotUrl("02-workspace-dashboard.png");
+---
+
+<BaseLayout>
+  <SiteHeader />
+
+  <main>
+    <section class="hero shell">
+      <div class="hero__grid">
+        <div>
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Open-source · macOS · Pre-beta
+          </p>
+          <h1>Translation workspace built for apps that ship everywhere.</h1>
+          <p class="hero__lead">
+            Mimik keeps your strings on your Mac: grouped keys, per-app exports,
+            Git snapshots, and optional Ollama translation—without a per-seat cloud CMS.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+              Star on GitHub
+            </a>
+            <a class="btn btn--ghost" href="#screenshots">See the app</a>
+            <a class="btn btn--ghost" href={LINKS.xReviewIntent} target="_blank" rel="noreferrer">
+              Share a review on X
+            </a>
+          </div>
+          <p class="hero__note">
+            Requires macOS 14+ and Xcode 16+ to build. DMG artifacts appear on each push to
+            <code>main</code>.
+          </p>
+        </div>
+        <HeroVisual client:load src={heroShot} alt="Mimik workspace dashboard with translation stats" />
+      </div>
+    </section>
+
+    <section class="section shell" id="features">
+      <FadeIn client:visible className="section__head">
+        <h2>Everything you need between copy and code</h2>
+        <p>
+          One desk app for mobile and web teams who want files and repos as the source of truth—not
+          another subscription bolted onto CI.
+        </p>
+      </FadeIn>
+      <div class="feature-grid">
+        {
+          features.map((feature, i) => (
+            <FadeIn client:visible delay={i * 0.04} className="feature-card">
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+            </FadeIn>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section shell" id="screenshots">
+      <FadeIn client:visible className="section__head">
+        <h2>Native macOS UX, built for translation work</h2>
+        <p>Browse real screens from the current pre-beta build—workspaces, keys, Git, and AI settings.</p>
+      </FadeIn>
+      <ScreenshotGallery client:visible shots={screenshots} />
+    </section>
+
+    <section class="section shell" id="compare">
+      <FadeIn client:visible className="section__head">
+        <h2>Where Mimik fits</h2>
+        <p>
+          Cloud suites excel at enterprise workflows. Mimik is for teams who want a Mac-native editor
+          and platform exports in one place.
+        </p>
+      </FadeIn>
+      <FadeIn client:visible className="compare">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">You might use…</th>
+              <th scope="col">Mimik instead when…</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              comparisons.map((row) => (
+                <tr>
+                  <td>{row.tool}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </FadeIn>
+    </section>
+
+    <section class="section shell" id="community">
+      <FadeIn client:visible className="section__head">
+        <h2>Help others discover Mimik</h2>
+        <p>
+          If the app saves you time, a GitHub star and a honest note on X go a long way while we’re
+          pre-beta.
+        </p>
+      </FadeIn>
+      <div class="community-grid">
+        <FadeIn client:visible className="community-card">
+          <h3>Star the project</h3>
+          <p>
+            Stars on <a href={LINKS.repo} target="_blank" rel="noreferrer">github.com/mimikapp/mimik-mac</a>
+            help other developers find the repo and signal what to polish before beta.
+          </p>
+          <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+            Star mimik-mac
+          </a>
+        </FadeIn>
+        <FadeIn client:visible delay={0.06} className="community-card">
+          <h3>Leave a review on X</h3>
+          <p>
+            Tell us what worked, what felt rough, or who should try it—tag
+            <a href={LINKS.xProfile} target="_blank" rel="noreferrer">@mimik_app</a>
+            so we can read it and reply.
+          </p>
+          <a class="btn btn--ghost" href={LINKS.xReviewIntent} target="_blank" rel="noreferrer">
+            Post on X
+          </a>
+        </FadeIn>
+      </div>
+    </section>
+
+    <section class="shell">
+      <div class="cta-band">
+        <div>
+          <h2>Try the pre-beta and help shape 1.0</h2>
+          <p>
+            Clone the repo, grab a DMG from Actions, open issues, or send a PR—and star or share on X
+            when you have a minute.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href={LINKS.actions}>Download builds</a>
+          <a class="btn btn--ghost" href={LINKS.issues}>Open an issue</a>
+          <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
