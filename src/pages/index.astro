@@ -4,13 +4,32 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { features, comparisons } from "../data/features";
 import { screenshots } from "../data/screenshots";
+import {
+  allowMimikCurl,
+  allowMimikManual,
+  freeDistributionNote,
+  gatekeeperWhy,
+  installSteps,
+  privacyPoints,
+} from "../data/trust";
 import { HeroVisual } from "../components/react/HeroVisual";
 import { ScreenshotGallery } from "../components/react/ScreenshotGallery";
 import { FadeIn } from "../components/react/FadeIn";
 import { LINKS } from "../data/links";
 import { screenshotUrl } from "../data/assets";
+import {
+  FALLBACK_DMG_SIZE_LABEL,
+  fetchLatestReleaseDownload,
+} from "../lib/github-release";
 
 const heroShot = screenshotUrl("02-workspace-dashboard.png");
+const base = import.meta.env.BASE_URL;
+const gatekeeperScreenshot = `${base}images/gatekeeper-open-anyway.png`;
+const release = await fetchLatestReleaseDownload();
+const dmgSize = release.sizeLabel ?? FALLBACK_DMG_SIZE_LABEL;
+const downloadMeta = release.tag
+  ? `Download DMG · ${dmgSize} · ${release.tag}`
+  : `Download DMG · ${dmgSize}`;
 ---
 
 <BaseLayout>
@@ -22,29 +41,59 @@ const heroShot = screenshotUrl("02-workspace-dashboard.png");
         <div>
           <p class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            Open-source · macOS · Pre-beta
+            Native SwiftUI · macOS · Pre-beta
           </p>
           <h1>Translation workspace built for apps that ship everywhere.</h1>
           <p class="hero__lead">
             Mimik keeps your strings on your Mac: grouped keys, per-app exports,
             Git snapshots, and optional Ollama translation—without a per-seat cloud CMS.
           </p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
-              Star on GitHub
+          <div class="btn-row hero__actions">
+            <a
+              class="btn btn--primary btn--download"
+              href={release.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="btn--download__title">Try it on your Mac</span>
+              <span class="btn--download__meta">{downloadMeta}</span>
             </a>
             <a class="btn btn--ghost" href="#screenshots">See the app</a>
-            <a class="btn btn--ghost" href={LINKS.xReviewIntent} target="_blank" rel="noreferrer">
-              Share a review on X
-            </a>
+            <a class="btn btn--ghost" href="#open-mimik">macOS blocked the app?</a>
           </div>
           <p class="hero__note">
-            Requires macOS 14+ and Xcode 16+ to build. DMG artifacts appear on each push to
-            <code>main</code>.
+            Pre-beta build for <strong>macOS 14+</strong> from the
+            <a href={LINKS.releases} target="_blank" rel="noreferrer">latest tagged release</a>.
+            After installing, use the <a href="#open-mimik">Terminal one-liner</a> if Gatekeeper warns
+            you.
           </p>
         </div>
         <HeroVisual client:load src={heroShot} alt="Mimik workspace dashboard with translation stats" />
       </div>
+    </section>
+
+    <section class="section shell" id="privacy">
+      <FadeIn client:visible className="section__head">
+        <h2>Private by design, native on macOS</h2>
+        <p>
+          Your translation data stays in your workspace on disk. Mimik is a SwiftUI app you run locally—not
+          a hosted editor that copies strings to our servers.
+        </p>
+      </FadeIn>
+      <div class="feature-grid">
+        {
+          privacyPoints.map((point, i) => (
+            <FadeIn client:visible delay={i * 0.04} className="feature-card">
+              <h3>{point.title}</h3>
+              <p>{point.body}</p>
+            </FadeIn>
+          ))
+        }
+      </div>
+      <p class="privacy-foot">
+        <a href={LINKS.repo} target="_blank" rel="noreferrer">View source on GitHub</a>
+        · backup workspaces as <code>.mimik.json</code>
+      </p>
     </section>
 
     <section class="section shell" id="features">
@@ -73,6 +122,55 @@ const heroShot = screenshotUrl("02-workspace-dashboard.png");
         <p>Browse real screens from the current pre-beta build—workspaces, keys, Git, and AI settings.</p>
       </FadeIn>
       <ScreenshotGallery client:visible shots={screenshots} />
+    </section>
+
+    <section class="section shell section--install" id="open-mimik">
+      <FadeIn client:visible className="install-panel">
+        <div class="install-panel__copy">
+          <h2>Open Mimik on your Mac</h2>
+          <p class="trust-callout">{gatekeeperWhy}</p>
+          <ol class="install-steps">
+            {
+              installSteps.map((step) => (
+                <li>
+                  <strong>{step.title}</strong>
+                  <span>{step.body}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <figure class="install-figure">
+            <img
+              src={gatekeeperScreenshot}
+              width="1120"
+              height="280"
+              loading="lazy"
+              decoding="async"
+              alt='macOS System Settings showing “Mimik was blocked to protect your Mac” with an Open Anyway button'
+            />
+            <figcaption>
+              No Terminal? After you try to open Mimik once, go to <strong>System Settings → Privacy &amp;
+              Security</strong> and click <strong>Open Anyway</strong>.
+            </figcaption>
+          </figure>
+          <p class="trust-foot">{freeDistributionNote}</p>
+        </div>
+        <div class="install-panel__terminal">
+          <p class="terminal-label">Recommended — run in Terminal</p>
+          <pre class="terminal-block"><code>{allowMimikCurl}</code></pre>
+          <p class="terminal-hint">
+            Drag Mimik to Applications first. The script clears the download quarantine flag and opens
+            the app.
+          </p>
+          <p class="terminal-label">Or run directly</p>
+          <pre class="terminal-block terminal-block--compact"><code>{allowMimikManual}</code></pre>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={LINKS.download.url} target="_blank" rel="noreferrer">
+              Download DMG
+            </a>
+          </div>
+        </div>
+      </FadeIn>
     </section>
 
     <section class="section shell" id="compare">
@@ -143,13 +241,15 @@ const heroShot = screenshotUrl("02-workspace-dashboard.png");
         <div>
           <h2>Try the pre-beta and help shape 1.0</h2>
           <p>
-            Clone the repo, grab a DMG from Actions, open issues, or send a PR—and star or share on X
+            Grab a DMG, run the open script if macOS asks, open issues, or send a PR—and star or share on X
             when you have a minute.
           </p>
         </div>
         <div class="btn-row">
-          <a class="btn btn--ghost" href={LINKS.actions}>Download builds</a>
-          <a class="btn btn--ghost" href={LINKS.issues}>Open an issue</a>
+          <a class="btn btn--ghost" href={LINKS.download.url} target="_blank" rel="noreferrer">
+            Download DMG
+          </a>
+          <a class="btn btn--ghost" href="#open-mimik">How to open</a>
           <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
             Star on GitHub
           </a>

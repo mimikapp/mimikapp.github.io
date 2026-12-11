@@ -12,7 +12,7 @@ export const features: Feature[] = [
   {
     title: "Local-first on your Mac",
     description:
-      "Core Data plus workspace files under Documents—backup as .mimik.json.",
+      "Your data never leaves your workspace unless you Git push or export—Core Data plus files under Documents.",
   },
   {
     title: "Git-friendly teams",
