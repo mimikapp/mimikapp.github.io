@@ -1,4 +1,10 @@
-name: Deploy site to GitHub Pages
+# Publishes the Astro `dist/` folder to GitHub Pages (NOT Jekyll).
+#
+# Required (one-time): Repo → Settings → Pages → Build and deployment →
+# Source: "GitHub Actions" (NOT "Deploy from a branch").
+# If Source is "branch / root", GitHub runs Jekyll on .astro files and the build fails.
+
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -11,23 +17,25 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Project Pages URL: https://<user>.github.io/<repo>/
-  # For a user/org site or custom domain, set ASTRO_SITE and ASTRO_BASE in repo Variables.
-  ASTRO_SITE: https://fayaz07.github.io
-  ASTRO_BASE: /mimik-website/
+  ASTRO_SITE: https://mimikapp.github.io
+  ASTRO_BASE: /
   PUBLIC_SCREENSHOT_SET: beta-2026-12
   PUBLIC_APP_REPO_BRANCH: main
 
 jobs:
   build:
+    name: Build Astro site
     runs-on: ubuntu-latest
+    # Required when the repo uses Git objectFormat sha256 (64-char commit OIDs).
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -43,24 +51,30 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Build static site
         run: pnpm run build
 
-      - name: Setup Pages
+      - name: Verify build output
+        run: |
+          test -f dist/index.html
+          test -f dist/.nojekyll
+
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - name: Deploy
+        id: deploy
         uses: actions/deploy-pages@v4

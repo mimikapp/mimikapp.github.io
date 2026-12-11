@@ -41,11 +41,11 @@ ASTRO_BASE=/mimik-website/ pnpm dev
 
 ## GitHub Pages
 
-1. Create the website repo and push this folder (include `pnpm-lock.yaml`).
-2. In the repo: **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-3. Push to `main` (or run **Deploy site to GitHub Pages** manually under Actions).
+1. Push this folder (include **`pnpm-lock.yaml`**).
+2. **Settings → Pages → Build and deployment → Source → GitHub Actions** (important: not “Deploy from a branch”).
+3. Push to `main` or run **Deploy to GitHub Pages** under Actions.
 
-Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) — `pnpm install --frozen-lockfile`, `pnpm build`, then `deploy-pages`.
+Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Troubleshooting Jekyll/YAML errors: [`.github/PAGES_SETUP.md`](.github/PAGES_SETUP.md).
 
 Default URL: **https://fayaz07.github.io/mimik-website/**
 
