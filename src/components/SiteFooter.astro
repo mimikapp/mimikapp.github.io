@@ -8,11 +8,25 @@ const year = new Date().getFullYear();
   <div class="shell site-footer__inner">
     <p>© {year} Mimik · Change once, reflect everywhere.</p>
     <p>
-      <a href={LINKS.repo}>GitHub</a>
+      <a
+        href={LINKS.repo}
+        data-analytics-event="github_link"
+        data-analytics-location="footer">GitHub</a
+      >
       ·
-      <a href={LINKS.issues}>Issues</a>
+      <a
+        href={LINKS.issues}
+        data-analytics-event="github_issues"
+        data-analytics-location="footer">Issues</a
+      >
       ·
-      <a href={LINKS.xProfile} target="_blank" rel="noreferrer">@mimik_app on X</a>
+      <a
+        href={LINKS.xProfile}
+        target="_blank"
+        rel="noreferrer"
+        data-analytics-event="x_profile"
+        data-analytics-location="footer">@mimik_app on X</a
+      >
     </p>
   </div>
 </footer>

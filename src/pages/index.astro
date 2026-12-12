@@ -21,6 +21,7 @@ import {
   FALLBACK_DMG_SIZE_LABEL,
   fetchLatestReleaseDownload,
 } from "../lib/github-release";
+import { HERO_HEADLINE, ONE_LINER } from "../data/marketing";
 
 const heroShot = screenshotUrl("02-workspace-dashboard.png");
 const base = import.meta.env.BASE_URL;
@@ -33,7 +34,7 @@ const downloadMeta = release.tag
 ---
 
 <BaseLayout>
-  <SiteHeader />
+  <SiteHeader downloadUrl={release.url} />
 
   <main>
     <section class="hero shell">
@@ -43,28 +44,51 @@ const downloadMeta = release.tag
             <span class="eyebrow-dot" aria-hidden="true"></span>
             Native SwiftUI · macOS · Pre-beta
           </p>
-          <h1>Translation workspace built for apps that ship everywhere.</h1>
-          <p class="hero__lead">
-            Mimik keeps your strings on your Mac: grouped keys, per-app exports,
-            Git snapshots, and optional Ollama translation—without a per-seat cloud CMS.
-          </p>
+          <h1>{HERO_HEADLINE}</h1>
+          <p class="hero__lead">{ONE_LINER}</p>
           <div class="btn-row hero__actions">
             <a
               class="btn btn--primary btn--download"
               href={release.url}
               target="_blank"
               rel="noreferrer"
+              data-analytics-event="download_dmg"
+              data-analytics-location="hero"
             >
               <span class="btn--download__title">Try it on your Mac</span>
               <span class="btn--download__meta">{downloadMeta}</span>
             </a>
-            <a class="btn btn--ghost" href="#screenshots">See the app</a>
-            <a class="btn btn--ghost" href="#open-mimik">macOS blocked the app?</a>
+            <a
+              class="btn btn--ghost"
+              href="#screenshots"
+              data-analytics-event="nav_click"
+              data-analytics-location="hero"
+              data-analytics-label="see_the_app">See the app</a
+            >
+            <a
+              class="btn btn--ghost"
+              href="#open-mimik"
+              data-analytics-event="nav_click"
+              data-analytics-location="hero"
+              data-analytics-label="gatekeeper_help">macOS blocked the app?</a
+            >
           </div>
           <p class="hero__note">
             Pre-beta build for <strong>macOS 14+</strong> from the
-            <a href={LINKS.releases} target="_blank" rel="noreferrer">latest tagged release</a>.
-            After installing, use the <a href="#open-mimik">Terminal one-liner</a> if Gatekeeper warns
+            <a
+              href={LINKS.releases}
+              target="_blank"
+              rel="noreferrer"
+              data-analytics-event="github_releases"
+              data-analytics-location="hero_note">pre-beta release</a
+            >
+            {release.tag ? ` (${release.tag})` : ""}.
+            After installing, use <a
+              href="#open-mimik"
+              data-analytics-event="nav_click"
+              data-analytics-location="hero_note"
+              data-analytics-label="terminal_oneliner">the Terminal one-liner</a
+            > if Gatekeeper warns
             you.
           </p>
         </div>
@@ -91,17 +115,23 @@ const downloadMeta = release.tag
         }
       </div>
       <p class="privacy-foot">
-        <a href={LINKS.repo} target="_blank" rel="noreferrer">View source on GitHub</a>
+        <a
+          href={LINKS.repo}
+          target="_blank"
+          rel="noreferrer"
+          data-analytics-event="github_link"
+          data-analytics-location="privacy">View source on GitHub</a
+        >
         · backup workspaces as <code>.mimik.json</code>
       </p>
     </section>
 
     <section class="section shell" id="features">
       <FadeIn client:visible className="section__head">
-        <h2>Everything you need between copy and code</h2>
+        <h2>Built for copy and code on the same Mac</h2>
         <p>
-          One desk app for mobile and web teams who want files and repos as the source of truth—not
-          another subscription bolted onto CI.
+          Workspaces, exports, and Git snapshots come first; turn on Ollama when you want help filling
+          languages—never a required cloud editor.
         </p>
       </FadeIn>
       <div class="feature-grid">
@@ -165,7 +195,14 @@ const downloadMeta = release.tag
           <p class="terminal-label">Or run directly</p>
           <pre class="terminal-block terminal-block--compact"><code>{allowMimikManual}</code></pre>
           <div class="btn-row">
-            <a class="btn btn--primary" href={LINKS.download.url} target="_blank" rel="noreferrer">
+            <a
+              class="btn btn--primary"
+              href={release.url}
+              target="_blank"
+              rel="noreferrer"
+              data-analytics-event="download_dmg"
+              data-analytics-location="open_mimik"
+            >
               Download DMG
             </a>
           </div>
@@ -215,10 +252,23 @@ const downloadMeta = release.tag
         <FadeIn client:visible className="community-card">
           <h3>Star the project</h3>
           <p>
-            Stars on <a href={LINKS.repo} target="_blank" rel="noreferrer">github.com/mimikapp/mimik-mac</a>
+            Stars on <a
+              href={LINKS.repo}
+              target="_blank"
+              rel="noreferrer"
+              data-analytics-event="github_link"
+              data-analytics-location="community_copy">github.com/mimikapp/mimik-mac</a
+            >
             help other developers find the repo and signal what to polish before beta.
           </p>
-          <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+          <a
+            class="btn btn--primary"
+            href={LINKS.repo}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="github_star"
+            data-analytics-location="community_card"
+          >
             Star mimik-mac
           </a>
         </FadeIn>
@@ -226,10 +276,23 @@ const downloadMeta = release.tag
           <h3>Leave a review on X</h3>
           <p>
             Tell us what worked, what felt rough, or who should try it—tag
-            <a href={LINKS.xProfile} target="_blank" rel="noreferrer">@mimik_app</a>
+            <a
+              href={LINKS.xProfile}
+              target="_blank"
+              rel="noreferrer"
+              data-analytics-event="x_profile"
+              data-analytics-location="community_copy">@mimik_app</a
+            >
             so we can read it and reply.
           </p>
-          <a class="btn btn--ghost" href={LINKS.xReviewIntent} target="_blank" rel="noreferrer">
+          <a
+            class="btn btn--ghost"
+            href={LINKS.xReviewIntent}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="x_share"
+            data-analytics-location="community_card"
+          >
             Post on X
           </a>
         </FadeIn>
@@ -246,11 +309,31 @@ const downloadMeta = release.tag
           </p>
         </div>
         <div class="btn-row">
-          <a class="btn btn--ghost" href={LINKS.download.url} target="_blank" rel="noreferrer">
+          <a
+            class="btn btn--ghost"
+            href={release.url}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="download_dmg"
+            data-analytics-location="cta_band"
+          >
             Download DMG
           </a>
-          <a class="btn btn--ghost" href="#open-mimik">How to open</a>
-          <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+          <a
+            class="btn btn--ghost"
+            href="#open-mimik"
+            data-analytics-event="nav_click"
+            data-analytics-location="cta_band"
+            data-analytics-label="how_to_open">How to open</a
+          >
+          <a
+            class="btn btn--primary"
+            href={LINKS.repo}
+            target="_blank"
+            rel="noreferrer"
+            data-analytics-event="github_star"
+            data-analytics-location="cta_band"
+          >
             Star on GitHub
           </a>
         </div>

@@ -1,12 +1,19 @@
 const REPO = "mimikapp/mimik-mac";
 const ASSET_NAME = "mimik.dmg";
 
-export const RELEASE_LATEST_PAGE = `https://github.com/${REPO}/releases/latest`;
+export const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
 
-/** Redirects to the newest `mimik.dmg` on the latest release (no API required). */
-export const RELEASE_LATEST_DMG_URL = `${RELEASE_LATEST_PAGE}/download/${ASSET_NAME}`;
+/** Stable DMG URL for a release tag (works for pre-releases; `/releases/latest` often does not). */
+export function releaseDmgUrl(tag: string): string {
+  return `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/${ASSET_NAME}`;
+}
 
-/** Shown when the Releases API is empty or has no asset size yet. */
+/** Used when the API is unavailable at build time; update when you ship a newer tag. */
+export const FALLBACK_RELEASE_TAG = "pre-beta-0.1.0";
+
+export const RELEASE_DMG_FALLBACK_URL = releaseDmgUrl(FALLBACK_RELEASE_TAG);
+
+/** Shown only if the release asset has no size in the API response. */
 export const FALLBACK_DMG_SIZE_LABEL = "3.57 MB";
 
 export type ReleaseDownload = {
@@ -21,11 +28,11 @@ function formatSize(bytes: number): string {
   return `${Math.round(bytes / 1024)} KB`;
 }
 
-/** Resolved at site build time; falls back to /releases/latest/download/mimik.dmg. */
+/** Newest published release (includes pre-releases). Resolved at site build time. */
 export async function fetchLatestReleaseDownload(): Promise<ReleaseDownload> {
   const fallback: ReleaseDownload = {
-    url: RELEASE_LATEST_DMG_URL,
-    tag: null,
+    url: RELEASE_DMG_FALLBACK_URL,
+    tag: FALLBACK_RELEASE_TAG,
     sizeLabel: FALLBACK_DMG_SIZE_LABEL,
   };
 
@@ -41,32 +48,23 @@ export async function fetchLatestReleaseDownload(): Promise<ReleaseDownload> {
     type GhRelease = {
       tag_name?: string;
       draft?: boolean;
-      assets?: { name: string; browser_download_url: string; size: number }[];
+      assets?: { name: string; size: number }[];
     };
 
-    const getJson = async (url: string) => {
-      const res = await fetch(url, { headers });
-      if (!res.ok) return null;
-      return res.json();
-    };
+    const res = await fetch(
+      `https://api.github.com/repos/${REPO}/releases?per_page=10`,
+      { headers },
+    );
+    if (!res.ok) return fallback;
 
-    let data = (await getJson(
-      `https://api.github.com/repos/${REPO}/releases/latest`,
-    )) as GhRelease | null;
-
-    if (!data) {
-      const list = (await getJson(
-        `https://api.github.com/repos/${REPO}/releases?per_page=10`,
-      )) as GhRelease[] | null;
-      data = list?.find((r) => !r.draft) ?? null;
-    }
-
-    if (!data) return fallback;
+    const list = (await res.json()) as GhRelease[];
+    const data = list.find((r) => !r.draft && r.tag_name);
+    if (!data?.tag_name) return fallback;
 
     const asset = data.assets?.find((a) => a.name === ASSET_NAME);
     return {
-      url: asset?.browser_download_url ?? RELEASE_LATEST_DMG_URL,
-      tag: data.tag_name ?? null,
+      url: releaseDmgUrl(data.tag_name),
+      tag: data.tag_name,
       sizeLabel:
         asset?.size != null ? formatSize(asset.size) : FALLBACK_DMG_SIZE_LABEL,
     };

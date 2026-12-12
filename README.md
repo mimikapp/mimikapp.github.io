@@ -23,6 +23,30 @@ Configure the folder in `src/data/assets.ts`, or via env at build time:
 
 When you add a new screenshot batch in [mimik-mac](https://github.com/mimikapp/mimik-mac), bump `PUBLIC_SCREENSHOT_SET` in `.github/workflows/deploy.yml` (or change the default in `assets.ts`)—no PNGs to copy into this repo.
 
+## Firebase Analytics (GA4)
+
+Page views and DMG download clicks are sent with the [Firebase JS SDK](https://firebase.google.com/docs/analytics/get-started?platform=web) (`client:load` island in `BaseLayout`).
+
+1. In [Firebase console](https://console.firebase.google.com/), create or open a project, add a **Web** app, and enable **Google Analytics**.
+2. Copy the web app config into a local `.env` from [`.env.example`](.env.example).
+3. For GitHub Pages builds, add the same values as repository **Secrets** (names match the `PUBLIC_FIREBASE_*` vars in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+
+Analytics is **off** during `pnpm dev` unless you set `PUBLIC_FIREBASE_ANALYTICS_IN_DEV=true`. If env vars are missing, the site builds and runs without sending events.
+
+Tracked interactions use `data-analytics-event` on links (see `FirebaseAnalytics.tsx`) or `trackEvent` in React (screenshot tabs). Event names include:
+
+| Event | When |
+| ----- | ---- |
+| `download_dmg` | DMG links (`location`: hero, header, open_mimik, cta_band) |
+| `github_star` | Star CTAs |
+| `github_link` | Other repo links |
+| `github_releases` | Releases page from hero note |
+| `github_issues` | Footer issues link |
+| `nav_click` | In-page section jumps (`section`, `location`, optional `label`) |
+| `x_profile` | @mimik_app links |
+| `x_share` | Post on X intent |
+| `screenshot_view` | Gallery tab change (`screenshot_id`, `title`) |
+
 ## Local dev
 
 Uses [pnpm](https://pnpm.io) (`packageManager` is pinned in `package.json`).

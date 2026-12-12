@@ -1,7 +1,13 @@
 ---
 import { LINKS } from "../data/links";
 import { appIconUrl } from "../data/assets";
+import { RELEASE_DMG_FALLBACK_URL } from "../lib/github-release";
 
+interface Props {
+  downloadUrl?: string;
+}
+
+const { downloadUrl = RELEASE_DMG_FALLBACK_URL } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -12,18 +18,48 @@ const base = import.meta.env.BASE_URL;
       Mimik
     </a>
     <nav class="nav" aria-label="Primary">
-      <a href="#privacy">Privacy</a>
-      <a href="#features">Features</a>
-      <a href="#screenshots">Screenshots</a>
-      <a href="#open-mimik">Open on Mac</a>
-      <a href="#community">Community</a>
-      <a href={LINKS.repo} target="_blank" rel="noreferrer">GitHub</a>
+      <a href="#privacy" data-analytics-event="nav_click" data-analytics-location="header"
+        >Privacy</a
+      >
+      <a href="#features" data-analytics-event="nav_click" data-analytics-location="header"
+        >Features</a
+      >
+      <a href="#screenshots" data-analytics-event="nav_click" data-analytics-location="header"
+        >Screenshots</a
+      >
+      <a href="#open-mimik" data-analytics-event="nav_click" data-analytics-location="header"
+        >Open on Mac</a
+      >
+      <a href="#community" data-analytics-event="nav_click" data-analytics-location="header"
+        >Community</a
+      >
+      <a
+        href={LINKS.repo}
+        target="_blank"
+        rel="noreferrer"
+        data-analytics-event="github_link"
+        data-analytics-location="header_nav">GitHub</a
+      >
     </nav>
     <div class="btn-row">
-      <a class="btn btn--ghost" href={LINKS.download.url} target="_blank" rel="noreferrer">
+      <a
+        class="btn btn--ghost"
+        href={downloadUrl}
+        target="_blank"
+        rel="noreferrer"
+        data-analytics-event="download_dmg"
+        data-analytics-location="header"
+      >
         Download
       </a>
-      <a class="btn btn--primary" href={LINKS.repo} target="_blank" rel="noreferrer">
+      <a
+        class="btn btn--primary"
+        href={LINKS.repo}
+        target="_blank"
+        rel="noreferrer"
+        data-analytics-event="github_star"
+        data-analytics-location="header"
+      >
         Star on GitHub
       </a>
     </div>

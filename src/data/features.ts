@@ -25,9 +25,9 @@ export const features: Feature[] = [
       "Include or exclude keys per app and override copy when platforms differ.",
   },
   {
-    title: "AI translate with Ollama",
+    title: "Optional local AI (Ollama)",
     description:
-      "Fill missing strings or bulk-translate groups—optional, runs on your machine.",
+      "Fill missing strings or bulk-translate groups on your Mac—no vendor API required.",
   },
   {
     title: "Open source",

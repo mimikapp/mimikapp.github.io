@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import type { Screenshot } from "../../data/screenshots";
+import { trackEvent } from "../../lib/firebase";
 
 type Props = {
   shots: Screenshot[];
@@ -25,7 +26,13 @@ export function ScreenshotGallery({ shots }: Props) {
               role="tab"
               aria-selected={selected}
               className={`gallery__tab${selected ? " is-active" : ""}`}
-              onClick={() => setActiveId(shot.id)}
+              onClick={() => {
+                setActiveId(shot.id);
+                void trackEvent("screenshot_view", {
+                  screenshot_id: shot.id,
+                  title: shot.title,
+                });
+              }}
             >
               {shot.title}
             </button>

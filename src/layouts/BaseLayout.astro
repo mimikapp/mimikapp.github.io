@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
 import { appIconUrl, screenshotUrl } from "../data/assets";
+import { META_DESCRIPTION } from "../data/marketing";
+import { FirebaseAnalytics } from "../components/react/FirebaseAnalytics";
 
 interface Props {
   title?: string;
@@ -8,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = "Mimik — macOS translation workspace",
-  description = "Open-source native SwiftUI macOS app for app translations. Your strings stay on your Mac—export to Android, iOS, and JSON; optional Git and local Ollama.",
+  title = "Mimik — native Mac workspace for app strings",
+  description = META_DESCRIPTION,
 } = Astro.props;
 
 ---
@@ -36,6 +38,7 @@ const {
     <title>{title}</title>
   </head>
   <body>
+    <FirebaseAnalytics client:load />
     <slot />
   </body>
 </html>
