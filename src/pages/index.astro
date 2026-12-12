@@ -12,6 +12,7 @@ import {
   installSteps,
   privacyPoints,
 } from "../data/trust";
+import { HeroCopy } from "../components/react/HeroCopy";
 import { HeroVisual } from "../components/react/HeroVisual";
 import { ScreenshotGallery } from "../components/react/ScreenshotGallery";
 import { FadeIn } from "../components/react/FadeIn";
@@ -39,14 +40,13 @@ const downloadMeta = release.tag
   <main>
     <section class="hero shell">
       <div class="hero__grid">
-        <div>
-          <p class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            Native SwiftUI · macOS · Pre-beta
-          </p>
-          <h1>{HERO_HEADLINE}</h1>
-          <p class="hero__lead">{ONE_LINER}</p>
-          <div class="btn-row hero__actions">
+        <HeroCopy
+          client:load
+          eyebrow="Native SwiftUI · macOS · Pre-beta"
+          headline={HERO_HEADLINE}
+          lead={ONE_LINER}
+        >
+          <div class="btn-row hero__actions" slot="actions">
             <a
               class="btn btn--primary btn--download"
               href={release.url}
@@ -73,7 +73,7 @@ const downloadMeta = release.tag
               data-analytics-label="gatekeeper_help">macOS blocked the app?</a
             >
           </div>
-          <p class="hero__note">
+          <span slot="note">
             Pre-beta build for <strong>macOS 14+</strong> from the
             <a
               href={LINKS.releases}
@@ -88,10 +88,9 @@ const downloadMeta = release.tag
               data-analytics-event="nav_click"
               data-analytics-location="hero_note"
               data-analytics-label="terminal_oneliner">the Terminal one-liner</a
-            > if Gatekeeper warns
-            you.
-          </p>
-        </div>
+            > if Gatekeeper warns you.
+          </span>
+        </HeroCopy>
         <HeroVisual client:load src={heroShot} alt="Mimik workspace dashboard with translation stats" />
       </div>
     </section>
