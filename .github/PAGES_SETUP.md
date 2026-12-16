@@ -34,8 +34,8 @@ Some hosts use **Git SHA-256** (`objectFormat = sha256`). Use **`actions/checkou
 
 | Pages URL | Repo name | `ASTRO_BASE` |
 |-----------|-----------|--------------|
-| `https://mimikapp.github.io/` | `mimikapp.github.io` | `/` |
-| `https://mimikapp.github.io/my-site/` | any other name | `/my-site/` |
+| `https://replcatapp.github.io/` | `replcatapp.github.io` | `/` |
+| `https://replcatapp.github.io/my-site/` | any other name | `/my-site/` |
 
 Wrong `ASTRO_BASE` breaks `/_astro/` asset URLs (page loads without JS/CSS).
 

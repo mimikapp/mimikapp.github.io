@@ -2,7 +2,7 @@
 #
 # Required: Settings → Pages → Build and deployment → Source: GitHub Actions.
 #
-# Org site (repo mimikapp.github.io): ASTRO_SITE + ASTRO_BASE=/ below.
+# Org site (repo replcatapp.github.io): ASTRO_SITE + ASTRO_BASE=/ below.
 # Project site (repo under /name/): set ASTRO_BASE=/<repo-name>/
 
 name: Deploy to GitHub Pages
@@ -22,10 +22,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ASTRO_SITE: https://mimikapp.github.io
+  ASTRO_SITE: https://replcatapp.github.io
   ASTRO_BASE: /
   PUBLIC_SCREENSHOT_SET: beta-2026-12
   PUBLIC_APP_REPO_BRANCH: main
+  # Uncomment when public/videos/replcat-demo.mp4 is committed:
+  # PUBLIC_HERO_VIDEO_URL: videos/replcat-demo.mp4
   # Uncomment only for Git repos with objectFormat sha256 (64-char OIDs):
   # GIT_DEFAULT_HASH: sha256
 
@@ -54,6 +56,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify Firebase env (inlined at build time)
+        env:
+          PUBLIC_FIREBASE_API_KEY: ${{ secrets.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.PUBLIC_FIREBASE_PROJECT_ID }}
+          PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          PUBLIC_FIREBASE_APP_ID: ${{ secrets.PUBLIC_FIREBASE_APP_ID }}
+          PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.PUBLIC_FIREBASE_MEASUREMENT_ID }}
+        run: node scripts/check-firebase-env.mjs
+
       - name: Build static site
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -71,7 +84,7 @@ jobs:
           test -f dist/index.html
           test -f dist/.nojekyll
           test -d dist/_astro
-          ! grep -q 'mimik-website/_astro' dist/index.html
+          ! grep -q 'replcat-website/_astro' dist/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

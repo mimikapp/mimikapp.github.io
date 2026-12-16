@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { appIconUrl, screenshotUrl } from "../data/assets";
+import { appIconUrl } from "../data/assets";
 import { META_DESCRIPTION } from "../data/marketing";
 import { FirebaseAnalytics } from "../components/react/FirebaseAnalytics";
 
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const {
-  title = "Mimik — native Mac workspace for app strings",
+  title = "Replcat — native Mac workspace for app strings",
   description = META_DESCRIPTION,
 } = Astro.props;
 
@@ -34,7 +34,7 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={screenshotUrl("02-workspace-dashboard.png")} />
+    <meta property="og:image" content={appIconUrl} />
     <title>{title}</title>
   </head>
   <body>

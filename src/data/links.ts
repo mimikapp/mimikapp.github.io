@@ -1,21 +1,22 @@
 import { RELEASES_PAGE, RELEASE_DMG_FALLBACK_URL } from "../lib/github-release";
 
 export const LINKS = {
-  repo: "https://github.com/mimikapp/mimik-mac",
-  issues: "https://github.com/mimikapp/mimik-mac/issues",
-  actions: "https://github.com/mimikapp/mimik-mac/actions",
+  repo: "https://github.com/replcatapp/replcat-mac",
+  issues: "https://github.com/replcatapp/replcat-mac/issues",
+  actions: "https://github.com/replcatapp/replcat-mac/actions",
   releases: RELEASES_PAGE,
   download: {
     url: RELEASE_DMG_FALLBACK_URL,
   },
-  contributing: "https://github.com/mimikapp/mimik-mac/blob/main/docs/CONTRIBUTING.md",
-  xProfile: "https://x.com/mimik_app",
+  contributing:
+    "https://github.com/replcatapp/replcat-mac/blob/main/docs/CONTRIBUTING.md",
+  xProfile: "https://github.com/replcatapp",
   xReviewIntent:
     "https://x.com/intent/tweet?text=" +
     encodeURIComponent(
-      "Mimik is a native Mac workspace for app strings—export everywhere, Git sync, optional local Ollama. Not another hosted AI CMS.",
+      "Replcat is a native Mac workspace for app strings—Android, iOS, and web JSON, Git snapshots, optional Translation AI. Not a hosted CMS.",
     ) +
     "&url=" +
-    encodeURIComponent("https://github.com/mimikapp/mimik-mac") +
-    "&via=mimik_app",
+    encodeURIComponent("https://github.com/replcatapp/replcat-mac") +
+    "&via=replcatapp",
 } as const;

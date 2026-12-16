@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import type { Screenshot } from "../../data/screenshots";
 import { trackEvent } from "../../lib/firebase";
+import { ScreenshotPlaceholder } from "./ScreenshotPlaceholder";
 
 type Props = {
   shots: Screenshot[];
@@ -31,6 +32,7 @@ export function ScreenshotGallery({ shots }: Props) {
                 void trackEvent("screenshot_view", {
                   screenshot_id: shot.id,
                   title: shot.title,
+                  placeholder: shot.placeholder,
                 });
               }}
             >
@@ -51,8 +53,20 @@ export function ScreenshotGallery({ shots }: Props) {
             exit={reduce ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.28, ease: "easeOut" }}
           >
-            <img src={active.src} alt={active.caption} loading="lazy" decoding="async" />
-            <p>{active.caption}</p>
+            {active.placeholder || !active.src ? (
+              <ScreenshotPlaceholder label={active.title} />
+            ) : (
+              <img src={active.src} alt={active.caption} loading="lazy" decoding="async" />
+            )}
+            <p>
+              {active.placeholder ? (
+                <>
+                  <strong>Placeholder.</strong> {active.caption}
+                </>
+              ) : (
+                active.caption
+              )}
+            </p>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -96,6 +110,8 @@ export function ScreenshotGallery({ shots }: Props) {
           padding: 1rem 1rem 1.25rem;
         }
         .gallery__panel img {
+          width: 100%;
+          display: block;
           border-radius: calc(var(--radius-lg) - 6px);
           border: 1px solid var(--line);
           box-shadow: 0 12px 40px rgba(18, 20, 26, 0.06);
@@ -104,6 +120,10 @@ export function ScreenshotGallery({ shots }: Props) {
           margin: 0.85rem 0 0;
           color: var(--ink-muted);
           font-size: 0.95rem;
+        }
+        .gallery__panel p strong {
+          color: var(--ink);
+          font-weight: 600;
         }
       `}</style>
     </div>

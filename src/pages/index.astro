@@ -3,10 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { features, comparisons } from "../data/features";
-import { screenshots } from "../data/screenshots";
+import { heroScreenshot, screenshots } from "../data/screenshots";
 import {
-  allowMimikCurl,
-  allowMimikManual,
+  allowReplcatCurl,
+  allowReplcatManual,
   freeDistributionNote,
   gatekeeperWhy,
   installSteps,
@@ -17,14 +17,15 @@ import { HeroVisual } from "../components/react/HeroVisual";
 import { ScreenshotGallery } from "../components/react/ScreenshotGallery";
 import { FadeIn } from "../components/react/FadeIn";
 import { LINKS } from "../data/links";
-import { screenshotUrl } from "../data/assets";
 import {
   FALLBACK_DMG_SIZE_LABEL,
   fetchLatestReleaseDownload,
 } from "../lib/github-release";
 import { HERO_HEADLINE, ONE_LINER } from "../data/marketing";
+import { heroVideoUrl } from "../data/hero";
 
-const heroShot = screenshotUrl("02-workspace-dashboard.png");
+const heroVideo = heroVideoUrl();
+
 const base = import.meta.env.BASE_URL;
 const gatekeeperScreenshot = `${base}images/gatekeeper-open-anyway.png`;
 const release = await fetchLatestReleaseDownload();
@@ -42,7 +43,7 @@ const downloadMeta = release.tag
       <div class="hero__grid">
         <HeroCopy
           client:load
-          eyebrow="Native SwiftUI · macOS · Pre-beta"
+          eyebrow="Native SwiftUI · macOS · Alpha"
           headline={HERO_HEADLINE}
           lead={ONE_LINER}
         >
@@ -67,31 +68,38 @@ const downloadMeta = release.tag
             >
             <a
               class="btn btn--ghost"
-              href="#open-mimik"
+              href="#open-replcat"
               data-analytics-event="nav_click"
               data-analytics-location="hero"
               data-analytics-label="gatekeeper_help">macOS blocked the app?</a
             >
           </div>
           <span slot="note">
-            Pre-beta build for <strong>macOS 14+</strong> from the
+            Alpha build for <strong>macOS 14+</strong> from the
             <a
               href={LINKS.releases}
               target="_blank"
               rel="noreferrer"
               data-analytics-event="github_releases"
-              data-analytics-location="hero_note">pre-beta release</a
+              data-analytics-location="hero_note">GitHub release</a
             >
             {release.tag ? ` (${release.tag})` : ""}.
             After installing, use <a
-              href="#open-mimik"
+              href="#open-replcat"
               data-analytics-event="nav_click"
               data-analytics-location="hero_note"
               data-analytics-label="terminal_oneliner">the Terminal one-liner</a
             > if Gatekeeper warns you.
           </span>
         </HeroCopy>
-        <HeroVisual client:load src={heroShot} alt="Mimik workspace dashboard with translation stats" />
+        <HeroVisual
+          client:load
+          src={heroScreenshot.src}
+          alt={heroScreenshot.caption}
+          placeholder={heroScreenshot.placeholder}
+          placeholderLabel={heroScreenshot.title}
+          videoSrc={heroVideo}
+        />
       </div>
     </section>
 
@@ -99,7 +107,7 @@ const downloadMeta = release.tag
       <FadeIn client:visible className="section__head">
         <h2>Private by design, native on macOS</h2>
         <p>
-          Your translation data stays in your workspace on disk. Mimik is a SwiftUI app you run locally—not
+          Your translation data stays in your workspace on disk. Replcat is a SwiftUI app you run locally—not
           a hosted editor that copies strings to our servers.
         </p>
       </FadeIn>
@@ -121,7 +129,7 @@ const downloadMeta = release.tag
           data-analytics-event="github_link"
           data-analytics-location="privacy">View source on GitHub</a
         >
-        · backup workspaces as <code>.mimik.json</code>
+        · backup workspaces as <code>.replcat.json</code>
       </p>
     </section>
 
@@ -129,8 +137,9 @@ const downloadMeta = release.tag
       <FadeIn client:visible className="section__head">
         <h2>Built for copy and code on the same Mac</h2>
         <p>
-          Workspaces, exports, and Git snapshots come first; turn on Ollama when you want help filling
-          languages—never a required cloud editor.
+          Everything below ships in today’s alpha—workspaces and import, platform exports (including nested
+          JSON for web), Git snapshots, optional Translation AI, and in-app feedback. Variables and team
+          collaboration are still on the roadmap.
         </p>
       </FadeIn>
       <div class="feature-grid">
@@ -148,15 +157,18 @@ const downloadMeta = release.tag
     <section class="section shell" id="screenshots">
       <FadeIn client:visible className="section__head">
         <h2>Native macOS UX, built for translation work</h2>
-        <p>Browse real screens from the current pre-beta build—workspaces, keys, Git, and AI settings.</p>
+        <p>
+          Captures from the December 2026 alpha build—create workspace, apps, translations, search, AI,
+          per-app overrides, Git, and settings.
+        </p>
       </FadeIn>
       <ScreenshotGallery client:visible shots={screenshots} />
     </section>
 
-    <section class="section shell section--install" id="open-mimik">
+    <section class="section shell section--install" id="open-replcat">
       <FadeIn client:visible className="install-panel">
         <div class="install-panel__copy">
-          <h2>Open Mimik on your Mac</h2>
+          <h2>Open Replcat on your Mac</h2>
           <p class="trust-callout">{gatekeeperWhy}</p>
           <ol class="install-steps">
             {
@@ -175,10 +187,10 @@ const downloadMeta = release.tag
               height="280"
               loading="lazy"
               decoding="async"
-              alt='macOS System Settings showing “Mimik was blocked to protect your Mac” with an Open Anyway button'
+              alt='macOS System Settings showing “Replcat was blocked to protect your Mac” with an Open Anyway button'
             />
             <figcaption>
-              No Terminal? After you try to open Mimik once, go to <strong>System Settings → Privacy &amp;
+              No Terminal? After you try to open Replcat once, go to <strong>System Settings → Privacy &amp;
               Security</strong> and click <strong>Open Anyway</strong>.
             </figcaption>
           </figure>
@@ -186,13 +198,13 @@ const downloadMeta = release.tag
         </div>
         <div class="install-panel__terminal">
           <p class="terminal-label">Recommended — run in Terminal</p>
-          <pre class="terminal-block"><code>{allowMimikCurl}</code></pre>
+          <pre class="terminal-block"><code>{allowReplcatCurl}</code></pre>
           <p class="terminal-hint">
-            Drag Mimik to Applications first. The script clears the download quarantine flag and opens
+            Drag Replcat to Applications first. The script clears the download quarantine flag and opens
             the app.
           </p>
           <p class="terminal-label">Or run directly</p>
-          <pre class="terminal-block terminal-block--compact"><code>{allowMimikManual}</code></pre>
+          <pre class="terminal-block terminal-block--compact"><code>{allowReplcatManual}</code></pre>
           <div class="btn-row">
             <a
               class="btn btn--primary"
@@ -200,7 +212,7 @@ const downloadMeta = release.tag
               target="_blank"
               rel="noreferrer"
               data-analytics-event="download_dmg"
-              data-analytics-location="open_mimik"
+              data-analytics-location="open_replcat"
             >
               Download DMG
             </a>
@@ -211,9 +223,9 @@ const downloadMeta = release.tag
 
     <section class="section shell" id="compare">
       <FadeIn client:visible className="section__head">
-        <h2>Where Mimik fits</h2>
+        <h2>Where Replcat fits</h2>
         <p>
-          Cloud suites excel at enterprise workflows. Mimik is for teams who want a Mac-native editor
+          Cloud suites excel at enterprise workflows. Replcat is for teams who want a Mac-native editor
           and platform exports in one place.
         </p>
       </FadeIn>
@@ -222,7 +234,7 @@ const downloadMeta = release.tag
           <thead>
             <tr>
               <th scope="col">You might use…</th>
-              <th scope="col">Mimik instead when…</th>
+              <th scope="col">Replcat instead when…</th>
             </tr>
           </thead>
           <tbody>
@@ -241,10 +253,10 @@ const downloadMeta = release.tag
 
     <section class="section shell" id="community">
       <FadeIn client:visible className="section__head">
-        <h2>Help others discover Mimik</h2>
+        <h2>Help others discover Replcat</h2>
         <p>
           If the app saves you time, a GitHub star and a honest note on X go a long way while we’re
-          pre-beta.
+          alpha.
         </p>
       </FadeIn>
       <div class="community-grid">
@@ -256,7 +268,7 @@ const downloadMeta = release.tag
               target="_blank"
               rel="noreferrer"
               data-analytics-event="github_link"
-              data-analytics-location="community_copy">github.com/mimikapp/mimik-mac</a
+              data-analytics-location="community_copy">github.com/replcatapp/replcat-mac</a
             >
             help other developers find the repo and signal what to polish before beta.
           </p>
@@ -268,7 +280,7 @@ const downloadMeta = release.tag
             data-analytics-event="github_star"
             data-analytics-location="community_card"
           >
-            Star mimik-mac
+            Star replcat-mac
           </a>
         </FadeIn>
         <FadeIn client:visible delay={0.06} className="community-card">
@@ -280,7 +292,7 @@ const downloadMeta = release.tag
               target="_blank"
               rel="noreferrer"
               data-analytics-event="x_profile"
-              data-analytics-location="community_copy">@mimik_app</a
+              data-analytics-location="community_copy">@replcatapp</a
             >
             so we can read it and reply.
           </p>
@@ -301,7 +313,7 @@ const downloadMeta = release.tag
     <section class="shell">
       <div class="cta-band">
         <div>
-          <h2>Try the pre-beta and help shape 1.0</h2>
+          <h2>Try the alpha and help shape 1.0</h2>
           <p>
             Grab a DMG, run the open script if macOS asks, open issues, or send a PR—and star or share on X
             when you have a minute.
@@ -320,7 +332,7 @@ const downloadMeta = release.tag
           </a>
           <a
             class="btn btn--ghost"
-            href="#open-mimik"
+            href="#open-replcat"
             data-analytics-event="nav_click"
             data-analytics-location="cta_band"
             data-analytics-label="how_to_open">How to open</a

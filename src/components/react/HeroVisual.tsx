@@ -1,12 +1,24 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { ScreenshotPlaceholder } from "./ScreenshotPlaceholder";
 
 type Props = {
-  src: string;
+  src: string | null;
   alt: string;
+  placeholder?: boolean;
+  placeholderLabel?: string;
+  /** When set, replaces the static hero image (poster still used as `poster`). */
+  videoSrc?: string | null;
 };
 
-export function HeroVisual({ src, alt }: Props) {
+export function HeroVisual({
+  src,
+  alt,
+  placeholder = false,
+  placeholderLabel = "Dashboard",
+  videoSrc = null,
+}: Props) {
   const reduce = useReducedMotion();
+  const showVideo = Boolean(videoSrc);
 
   return (
     <motion.figure
@@ -15,37 +27,57 @@ export function HeroVisual({ src, alt }: Props) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
     >
-      <motion.img
-        src={src}
-        alt={alt}
-        loading="eager"
-        decoding="async"
-        animate={
-          reduce
-            ? undefined
-            : {
-                y: [0, -6, 0],
-              }
-        }
-        transition={
-          reduce
-            ? undefined
-            : {
-                duration: 7,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }
-        }
-      />
+      {showVideo ? (
+        <video
+          className="hero-visual__media"
+          src={videoSrc!}
+          poster={src ?? undefined}
+          playsInline
+          muted
+          loop
+          autoPlay
+          controls
+          aria-label={alt}
+        />
+      ) : placeholder || !src ? (
+        <ScreenshotPlaceholder label={placeholderLabel} variant="hero" />
+      ) : (
+        <motion.img
+          className="hero-visual__media"
+          src={src}
+          alt={alt}
+          loading="eager"
+          decoding="async"
+          animate={
+            reduce
+              ? undefined
+              : {
+                  y: [0, -6, 0],
+                }
+          }
+          transition={
+            reduce
+              ? undefined
+              : {
+                  duration: 7,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+          }
+        />
+      )}
       <style>{`
         .hero-visual {
           margin: 0;
         }
-        .hero-visual img {
+        .hero-visual__media {
           width: 100%;
           display: block;
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow);
+        }
+        .hero-visual video.hero-visual__media {
+          background: var(--surface-elevated, #111);
         }
       `}</style>
     </motion.figure>

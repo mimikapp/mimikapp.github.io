@@ -1,5 +1,5 @@
-const REPO = "mimikapp/mimik-mac";
-const ASSET_NAME = "mimik.dmg";
+const REPO = "replcatapp/replcat-mac";
+const ASSET_NAME = "replcat.dmg";
 
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
 
@@ -8,8 +8,8 @@ export function releaseDmgUrl(tag: string): string {
   return `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/${ASSET_NAME}`;
 }
 
-/** Used when the API is unavailable at build time; update when you ship a newer tag. */
-export const FALLBACK_RELEASE_TAG = "pre-beta-0.1.0";
+/** Used when the API is unavailable at build time; API usually returns the newest tag (alpha or legacy pre-beta). */
+export const FALLBACK_RELEASE_TAG = "alpha-0.1.0";
 
 export const RELEASE_DMG_FALLBACK_URL = releaseDmgUrl(FALLBACK_RELEASE_TAG);
 
@@ -40,7 +40,7 @@ export async function fetchLatestReleaseDownload(): Promise<ReleaseDownload> {
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "mimik-website-build",
+      "User-Agent": "replcat-website-build",
     };
     const token = import.meta.env.GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -61,7 +61,9 @@ export async function fetchLatestReleaseDownload(): Promise<ReleaseDownload> {
     const data = list.find((r) => !r.draft && r.tag_name);
     if (!data?.tag_name) return fallback;
 
-    const asset = data.assets?.find((a) => a.name === ASSET_NAME);
+    const asset =
+      data.assets?.find((a) => a.name === ASSET_NAME) ??
+      data.assets?.find((a) => a.name === "mimik.dmg");
     return {
       url: releaseDmgUrl(data.tag_name),
       tag: data.tag_name,

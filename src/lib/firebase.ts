@@ -16,6 +16,15 @@ export type FirebasePublicConfig = {
   measurementId: string;
 };
 
+export type AnalyticsInitBlockReason =
+  | "ssr"
+  | "dev_disabled"
+  | "missing_config"
+  | "unsupported"
+  | null;
+
+let lastBlockReason: AnalyticsInitBlockReason = null;
+
 function readConfig(): FirebasePublicConfig | null {
   const {
     PUBLIC_FIREBASE_API_KEY: apiKey,
@@ -28,13 +37,13 @@ function readConfig(): FirebasePublicConfig | null {
   } = import.meta.env;
 
   if (
-    !apiKey ||
-    !authDomain ||
-    !projectId ||
-    !storageBucket ||
-    !messagingSenderId ||
-    !appId ||
-    !measurementId
+    !apiKey?.trim() ||
+    !authDomain?.trim() ||
+    !projectId?.trim() ||
+    !storageBucket?.trim() ||
+    !messagingSenderId?.trim() ||
+    !appId?.trim() ||
+    !measurementId?.trim()
   ) {
     return null;
   }
@@ -51,6 +60,18 @@ function readConfig(): FirebasePublicConfig | null {
 }
 
 let analyticsPromise: Promise<Analytics | null> | null = null;
+let warnedMissingConfig = false;
+
+function warnOnce(message: string, hint?: string) {
+  if (warnedMissingConfig || typeof console === "undefined") {
+    return;
+  }
+  warnedMissingConfig = true;
+  console.warn(`[replcat analytics] ${message}`);
+  if (hint) {
+    console.warn(`[replcat analytics] ${hint}`);
+  }
+}
 
 function getOrInitApp(config: FirebasePublicConfig): FirebaseApp {
   if (getApps().length > 0) {
@@ -59,24 +80,52 @@ function getOrInitApp(config: FirebasePublicConfig): FirebaseApp {
   return initializeApp(config);
 }
 
+/** Why analytics did not start (for debugging in the browser console). */
+export function getAnalyticsBlockReason(): AnalyticsInitBlockReason {
+  if (typeof window === "undefined") {
+    return "ssr";
+  }
+  if (import.meta.env.DEV && import.meta.env.PUBLIC_FIREBASE_ANALYTICS_IN_DEV !== "true") {
+    return "dev_disabled";
+  }
+  if (!readConfig()) {
+    return "missing_config";
+  }
+  return lastBlockReason;
+}
+
 /** Initializes GA4 via Firebase Analytics. No-op without config, in SSR, or when unsupported. */
 export function initAnalytics(): Promise<Analytics | null> {
   if (typeof window === "undefined") {
+    lastBlockReason = "ssr";
     return Promise.resolve(null);
   }
+
   if (import.meta.env.DEV && import.meta.env.PUBLIC_FIREBASE_ANALYTICS_IN_DEV !== "true") {
+    lastBlockReason = "dev_disabled";
+    warnOnce(
+      "Disabled in `astro dev`. Set PUBLIC_FIREBASE_ANALYTICS_IN_DEV=true in .env to test events locally.",
+    );
     return Promise.resolve(null);
   }
 
   const config = readConfig();
   if (!config) {
+    lastBlockReason = "missing_config";
+    warnOnce(
+      "Firebase config was not embedded in this build (empty PUBLIC_FIREBASE_* at build time).",
+      "Add .env locally and rebuild, or set GitHub Actions secrets on replcatapp.github.io and redeploy. Look for requests to google-analytics.com/g/collect.",
+    );
     return Promise.resolve(null);
   }
 
   analyticsPromise ??= (async () => {
     if (!(await isSupported())) {
+      lastBlockReason = "unsupported";
+      warnOnce("Analytics is not supported in this browser (isSupported() returned false).");
       return null;
     }
+    lastBlockReason = null;
     const app = getOrInitApp(config);
     return getAnalytics(app);
   })();
@@ -118,4 +167,9 @@ export async function trackEvent(
     return;
   }
   logEvent(analytics, name, params);
+}
+
+/** True when all PUBLIC_FIREBASE_* vars are present (build-time check). */
+export function hasFirebaseConfigAtBuild(): boolean {
+  return readConfig() !== null;
 }

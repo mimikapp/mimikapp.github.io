@@ -9,7 +9,11 @@ const TRACKABLE = "[data-analytics-event]";
 
 export function FirebaseAnalytics() {
   useEffect(() => {
-    void initAnalytics();
+    void initAnalytics().then((analytics) => {
+      if (analytics && import.meta.env.DEV) {
+        console.info("[replcat analytics] initialized — filter Network for google-analytics.com/g/collect");
+      }
+    });
 
     const onClick = (event: MouseEvent) => {
       const target = event.target;

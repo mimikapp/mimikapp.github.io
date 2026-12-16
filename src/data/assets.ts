@@ -1,5 +1,5 @@
 /** Canonical media lives in the app repo — this site only references raw URLs. */
-const REPO = "mimikapp/mimik-mac";
+const REPO = "replcatapp/replcat-mac";
 const BRANCH = import.meta.env.PUBLIC_APP_REPO_BRANCH ?? "main";
 const SCREENSHOT_SET =
   import.meta.env.PUBLIC_SCREENSHOT_SET ?? "beta-2026-12";
@@ -17,5 +17,5 @@ export function screenshotUrl(filename: string): string {
 }
 
 export const appIconUrl = rawUrl(
-  "Mimik/Assets.xcassets/AppIcon.appiconset/mimik-256.png"
+  "Replcat/Assets.xcassets/AppIcon.appiconset/Replcat-256.png"
 );
