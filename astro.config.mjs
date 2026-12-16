@@ -11,5 +11,6 @@ export default defineConfig({
   output: "static",
   site,
   base,
+  cacheDir: process.env.ASTRO_CACHE_DIR ?? "./node_modules/.astro",
   compressHTML: true,
 });
