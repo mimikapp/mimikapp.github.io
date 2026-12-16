@@ -1,10 +1,8 @@
-/**
- * Optional hero demo video. Drop `public/videos/replcat-demo.mp4` and set
- * `PUBLIC_HERO_VIDEO_URL=videos/replcat-demo.mp4` in deploy env (or `.env` locally).
- * Relative paths are resolved against `import.meta.env.BASE_URL`.
- */
+/** Hero demo video. Override with PUBLIC_HERO_VIDEO_URL when needed. */
 export function heroVideoUrl(): string | null {
-  const raw = import.meta.env.PUBLIC_HERO_VIDEO_URL?.trim();
+  const raw =
+    import.meta.env.PUBLIC_HERO_VIDEO_URL?.trim() ??
+    "https://www.youtube.com/embed/1tlgkrMiEo4";
   if (!raw) return null;
   if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
   const base = import.meta.env.BASE_URL;

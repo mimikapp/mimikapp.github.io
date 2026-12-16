@@ -9,12 +9,12 @@ export function releaseDmgUrl(tag: string): string {
 }
 
 /** Used when the API is unavailable at build time; API usually returns the newest tag (alpha or legacy pre-beta). */
-export const FALLBACK_RELEASE_TAG = "alpha-0.1.0";
+export const FALLBACK_RELEASE_TAG = "alpha-0.0.1";
 
 export const RELEASE_DMG_FALLBACK_URL = releaseDmgUrl(FALLBACK_RELEASE_TAG);
 
 /** Shown only if the release asset has no size in the API response. */
-export const FALLBACK_DMG_SIZE_LABEL = "3.57 MB";
+export const FALLBACK_DMG_SIZE_LABEL = "4.50 MB";
 
 export type ReleaseDownload = {
   url: string;

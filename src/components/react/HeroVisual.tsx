@@ -19,6 +19,9 @@ export function HeroVisual({
 }: Props) {
   const reduce = useReducedMotion();
   const showVideo = Boolean(videoSrc);
+  const isYouTube = Boolean(
+    videoSrc && /(?:youtube\.com\/embed\/|youtu\.be\/)/i.test(videoSrc),
+  );
 
   return (
     <motion.figure
@@ -27,7 +30,16 @@ export function HeroVisual({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
     >
-      {showVideo ? (
+      {showVideo && isYouTube ? (
+        <iframe
+          className="hero-visual__media"
+          src={videoSrc!}
+          title="ReplCat demo video"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      ) : showVideo ? (
         <video
           className="hero-visual__media"
           src={videoSrc!}
@@ -72,9 +84,11 @@ export function HeroVisual({
         }
         .hero-visual__media {
           width: 100%;
+          aspect-ratio: 16 / 9;
           display: block;
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow);
+          border: 0;
         }
         .hero-visual video.hero-visual__media {
           background: var(--surface-elevated, #111);
