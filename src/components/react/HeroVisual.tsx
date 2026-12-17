@@ -20,8 +20,11 @@ export function HeroVisual({
   const reduce = useReducedMotion();
   const showVideo = Boolean(videoSrc);
   const isYouTube = Boolean(
-    videoSrc && /(?:youtube\.com\/embed\/|youtu\.be\/)/i.test(videoSrc),
+    videoSrc && /(?:youtube\.com|youtu\.be)/i.test(videoSrc),
   );
+  const youtubeId = videoSrc?.match(
+    /(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]{11})/i,
+  )?.[1];
 
   return (
     <motion.figure
@@ -33,7 +36,13 @@ export function HeroVisual({
       {showVideo && isYouTube ? (
         <iframe
           className="hero-visual__media"
-          src={videoSrc!}
+          src={
+            youtubeId
+              ? "https://www.youtube-nocookie.com/embed/" +
+                youtubeId +
+                "?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1"
+              : videoSrc!
+          }
           title="ReplCat demo video"
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -84,7 +93,7 @@ export function HeroVisual({
         }
         .hero-visual__media {
           width: 100%;
-          aspect-ratio: 16 / 9;
+          height: clamp(300px, 32vw, 480px);
           display: block;
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow);
